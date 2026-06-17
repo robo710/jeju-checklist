@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>제주도 여행 체크리스트 ✈️</title>
+    <style>
+        :root {
+            --primary-color: #ff7a00; /* 제주 감귤색 */
+            --bg-color: #f4f6f9;
+            --card-color: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-color);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* 아이템 추가 폼 */
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .add-form select, .add-form input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .add-form input {
+            flex: 1;
+        }
+
+        .add-form button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .add-form button:hover {
+            background-color: #e06b00;
+        }
+
+        /* 카테고리 스타일 */
+        .category-section {
+            margin-bottom: 25px;
+        }
+
+        .category-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #444;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* 체크리스트 아이템 */
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f9f9f9;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .todo-item.checked {
+            background: #edf7ed;
+            opacity: 0.7;
+        }
+
+        .todo-item.checked .item-text {
+            text-decoration: line-through;
+            color: #777;
+        }
+
+        .left-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .left-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff4d4d;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0 5px;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>제주도 여행 체크리스트 🍊</h1>
+    <div class="subtitle">비행기 탑승 필수품부터 꼼꼼하게 챙겨보세요!</div>
+
+    <form class="add-form" id="todo-form">
+        <select id="category-select" required>
+            <option value="essential">✈️ 필수/공항</option>
+            <option value="electronics">🔋 전자기기</option>
+            <option value="clothes">👕 의류/세면</option>
+            <option value="etc">🎒 기타 잡화</option>
+        </select>
+        <input type="text" id="item-input" placeholder="새로운 짐을 입력하세요..." required autocomplete="off">
+        <button type="submit">추가</button>
+    </form>
+
+    <div id="checklist-container">
+        </div>
+</div>
+
+<script>
+    // 카테고리 정의
+    const categories = {
+        essential: "✈️ 필수 및 공항 준비물",
+        electronics: "🔋 전자기기 (배터리 규정 주의)",
+        clothes: "👕 의류 및 세면도구",
+        etc: "🎒 기타 개인 잡화"
+    };
+
+    // DB 대용으로 사용할 초기 고정 데이터 (Localstorage가 비어있을 때 사용)
+    const defaultItems = [
+        { id: 1, text: "신분증 (주민등록증/운전면허증/바이오인증)", category: "essential", checked: false },
+        { id: 2, text: "항공권 및 모바일 탑승권", category: "essential", checked: false },
+        { id: 3, text: "보조배터리 (★반드시 휴대 수하물로 위탁 불가)", category: "electronics", checked: false },
+        { id: 4, text: "스마트폰 충전기 및 케이블", category: "electronics", checked: false },
+        { id: 5, text: "여벌 옷 및 속옷/양말", category: "clothes", checked: false },
+        { id: 6, text: "선크림 및 기초 화장품", category: "clothes", checked: false },
+        { id: 7, text: "개인 상비약 (멀미약, 타이레놀 등)", category: "etc", checked: false },
+        { id: 8, text: "접이식 우산 또는 우비 (제주도 날씨 대비)", category: "etc", checked: false }
+    ];
+
+    // LocalStorage(웹 브라우저 DB)에서 데이터 가져오기
+    let checklist = JSON.parse(localStorage.getItem('jeju_checklist')) || defaultItems;
+
+    const checklistContainer = document.getElementById('checklist-container');
+    const todoForm = document.getElementById('todo-form');
+    const itemInput = document.getElementById('item-input');
+    const categorySelect = document.getElementById('category-select');
+
+    // 화면에 리스트 렌더링하는 함수
+    function renderChecklist() {
+        checklistContainer.innerHTML = '';
+
+        // 정의된 카테고리 순서대로 섹션 생성
+        for (const [key, title] of Object.entries(categories)) {
+            const filteredItems = checklist.filter(item => item.category === key);
+            
+            // 해당 카테고리에 아이템이 있을 때만 섹션 표시
+            if (filteredItems.length > 0) {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const header = document.createElement('div');
+                header.className = 'category-title';
+                header.innerText = title;
+                section.appendChild(header);
+
+                filteredItems.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `todo-item ${item.checked ? 'checked' : ''}`;
+
+                    itemDiv.innerHTML = `
+                        <div class="left-group" onclick="toggleCheck(${item.id})">
+                            <input type="checkbox" ${item.checked ? 'checked' : ''}>
+                            <span class="item-text">${item.text}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteItem(${item.id})">×</button>
+                    `;
+                    section.appendChild(itemDiv);
+                });
+
+                checklistContainer.appendChild(section);
+            }
+        }
+    }
+
+    // 상태 변경 후 DB(LocalStorage)에 저장하는 함수
+    function saveToDB() {
+        localStorage.setItem('jeju_checklist', JSON.stringify(checklist));
+        renderChecklist();
+    }
+
+    // 체크박스 토글
+    window.toggleCheck = function(id) {
+        checklist = checklist.map(item => 
+            item.id === id ? { ...item, checked: !item.checked } : item
+        );
+        saveToDB();
+    };
+
+    // 아이템 삭제
+    window.deleteItem = function(id) {
+        checklist = checklist.filter(item => item.id !== id);
+        saveToDB();
+    };
+
+    // 새로운 아이템 추가
+    todoForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const newItem = {
+            id: Date.now(), // 고유 ID 생성
+            text: itemInput.value.trim(),
+            category: categorySelect.value,
+            checked: false
+        };
+
+        checklist.push(newItem);
+        saveToDB();
+        
+        // 입력창 초기화
+        itemInput.value = '';
+    });
+
+    // 앱 초기 실행 시 렌더링
+    renderChecklist();
+</script>
+
+</body>
+</html>
